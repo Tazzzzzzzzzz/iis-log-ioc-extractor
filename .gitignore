@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Real server logs and reports hold personal data. Never commit them.
+*.log
+*.log.gz
+*.xlsx
+!samples/sample.log
