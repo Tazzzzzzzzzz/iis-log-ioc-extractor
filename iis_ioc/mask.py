@@ -10,7 +10,11 @@ _SECRET_NAMES = (
     r"api[_-]?key|apikey|secret|client_secret|signature|sig|session|session_?id|sid|"
     r"auth|authorization|jwt|assertion|samlresponse|\.aspxauth|asp\.net_sessionid"
 )
-_PARAMETER = re.compile(rf"(^|[?&;\s]|%26|%3f)((?:{_SECRET_NAMES})(?:=|%3d))[^&;\s]+", re.I)
+# Words that mark a secret even with something in front, as in txtPassword or csrf_token.
+_SECRET_ENDINGS = r"password|passwd|pwd|passphrase|token|secret|api[_-]?key"
+_PARAMETER = re.compile(
+    rf"(^|[?&;\s]|%26|%3f)"
+    rf"((?:{_SECRET_NAMES}|[\w.$%-]{{1,64}}?(?:{_SECRET_ENDINGS}))(?:=|%3d))[^&;\s]+", re.I)
 _URL_LOGIN = re.compile(r"(://[^/\s:@]{1,200}:)[^/\s@]{1,200}@")
 _COOKIELESS_SESSION = re.compile(r"\((S|F)\([A-Za-z0-9_-]{24,}\)", re.I)
 

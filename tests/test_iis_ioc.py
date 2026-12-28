@@ -165,7 +165,7 @@ def test_content_scan(run):
     "\"" * 16000, "\"," * 8000, "\",)" * 5000, "/(x(" * 4000, "/." * 8000, "/" + "." * 16000,
     "a@" * 8000, "a" * 16000, "a." * 8000, "union " * 2700, "or 1" * 4000, "${" * 8000,
     "${lower" * 2200, "http://" * 2200, "/uploads/" * 1700, "1." * 8000, "<" + " " * 16000,
-    "token=" * 2700, "://a:" * 3200, "%25" * 5300, "~1" * 8000,
+    "token=" * 2700, "&" + "a" * 16000, "&a%26" * 3200, "://a:" * 3200, "%25" * 5300, "~1" * 8000,
 ])
 def test_hostile_text_is_checked_quickly(run, text):
     start = time.perf_counter()
@@ -214,6 +214,14 @@ def test_mask():
     assert mask_secrets("/a?user=bob&password=hunter2&x=1") == "/a?user=bob&password=[hidden]&x=1"
     assert mask_secrets("https://bob:pw@h/") == "https://bob:[hidden]@h/"
     assert mask_secrets("/a?mypass_count=3") == "/a?mypass_count=3"
+
+
+@pytest.mark.parametrize("name", [
+    "txtPassword", "ctl00$Main$txtPassword", "ctl00%24txtPassword", "new_password", "csrf_token",
+    "__RequestVerificationToken", "x-api-key",
+])
+def test_mask_covers_names_with_a_prefix(name):
+    assert mask_secrets(f"/a?x=1&{name}=S3CRET&y=2") == f"/a?x=1&{name}=[hidden]&y=2"
 
 
 def test_defang():
